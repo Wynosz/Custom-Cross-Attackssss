@@ -1,0 +1,20 @@
+plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
+def mc = findProperty('mc') ?: '1.21.4'
+def p = new Properties()
+file("versions/$mc/version.properties").withInputStream { p.load(it) }
+version = "1.0.0+$mc"
+group = 'pl.wynos'
+base { archivesName = 'customizer-crosshair' }
+sourceSets.main.java.srcDir "versions/$mc/java"
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    mappings "net.fabricmc:yarn:${p.yarn}:v2"
+    modImplementation "net.fabricmc:fabric-loader:0.18.1"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${p.api}"
+}
+processResources {
+    inputs.property 'mc', mc
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand 'mc': mc, 'version': project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
